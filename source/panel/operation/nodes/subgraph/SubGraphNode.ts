@@ -107,10 +107,10 @@ export default class SubGraphNode extends ShaderNode {
                 }
                 else {
                     propertySlot.connectSlots.forEach(inputSlotInSubGraph => {
-                        inputSlotInSubGraph.connectSlot = inputSlot;
+                        inputSlotInSubGraph.connectSlot = inputSlot!;
                         // inputSlot.connectSlots.push(inputSlotInSubGraph);
 
-                        if (inputSlot.node) {
+                        if (inputSlot!.node) {
                             inputSlotInSubGraph.node?.addDependency(this);
                             //@ts-ignore
                             this.setPriority(inputSlotInSubGraph.node.priority + 1);
@@ -129,7 +129,7 @@ export default class SubGraphNode extends ShaderNode {
         for (let i = 0; i < inputSlots.length; i++) {
             // if (!inputSlots[i].connectSlot) continue;
             const defaultValue = inputSlots[i].defaultValue
-            console.log("inputSlot:", inputSlots[i].displayName)
+            // console.log("inputSlot:", inputSlots[i].displayName)
             if (defaultValue != undefined) {
                 code += `${inputSlots[i].varDefine} = ${defaultValue}; // SubGraph DefaultValue\n`;
             }
