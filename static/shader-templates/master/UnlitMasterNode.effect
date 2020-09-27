@@ -82,8 +82,9 @@ CCProgram unlit-vs %{
     vec4 position;
     CCVertInput(position);
 
-    mat4 matWorld;
-    CCGetWorldMatrix(matWorld);
+    {{vs_var_init}}
+
+    vec3 normal = a_normal;
 
     {{vs}}
 

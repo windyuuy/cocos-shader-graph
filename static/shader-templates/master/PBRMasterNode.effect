@@ -62,8 +62,7 @@ CCProgram pbr-vs %{
     StandardVertInput In;
     CCVertInput(In);
 
-    mat4 matWorld, matWorldIT;
-    CCGetWorldMatrixFull(matWorld, matWorldIT);
+    {{vs_var_init}}
 
     vec4 position = In.position;
     vec3 normal = In.normal;

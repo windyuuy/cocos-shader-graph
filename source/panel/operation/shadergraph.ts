@@ -1,4 +1,4 @@
-import { ShaderPropery, ShaderNode, ShaderEdge, resetGlobalShaderSlotID } from "./base";
+﻿import { ShaderPropery, ShaderNode, ShaderEdge, resetGlobalShaderSlotID } from "./base";
 import { getJsonObject } from "./utils";
 import { createNode } from "./nodes";
 import MasterNode from "./nodes/master/MasterNode";
@@ -69,6 +69,16 @@ export default class ShaderGraph {
 
             inputNode.addDependency(outputNode);
             outputNode.setPriority(inputNode.priority + 1);
+
+/**
+            if (inputNode.data.m_Name=="Split"){
+                console.log("x")
+            }
+            console.log(inputNode.data.m_Name)
+            if (inputNode.data.m_Name == "Sample Texture 2D") {
+                console.log("x")
+            }
+*/
 
             let inputNodeSlot = inputNode.slotsMap.get(inputSlot.id);
             let outputNodeSlot = outputNode.slotsMap.get(outputSlot.id);

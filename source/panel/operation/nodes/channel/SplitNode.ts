@@ -4,8 +4,13 @@ import { ConcretePrecisionType } from "../../type";
 export default class SplitNode extends ShaderNode {
     concretePrecisionType = ConcretePrecisionType.Fixed;
 
-    generateCode () {
+    generateCode() {
         let Value = this.getInputValue(0);
+        let In = this.getSlotWithSlotName('In');
+        if (!!In?.connectSlot) {
+            Value = In?.connectSlots[0].varName
+        }
+
         let code = '';
         let slotR = this.getOutputSlotWithSlotName('R');
         let slotG = this.getOutputSlotWithSlotName('G');

@@ -9,7 +9,7 @@ export enum ConcretePrecisionType {
 export enum TextureConcretePrecision {
     Texture2D = 100,
     TextureCube = 101
-}; 
+};
 
 
 export enum PositionSpace {
@@ -21,6 +21,8 @@ export enum PositionSpace {
 }
 
 export enum NormalSpace {
+    // Object = 100,
+    Base = 100,
     Object = 100,
     View,
     World,
@@ -28,6 +30,8 @@ export enum NormalSpace {
 }
 
 export enum ViewDirectionSpace {
+    // Object = 200,
+    Base = 200,
     Object = 200,
     View,
     World,

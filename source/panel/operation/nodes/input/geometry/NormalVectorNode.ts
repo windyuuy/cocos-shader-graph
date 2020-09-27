@@ -5,7 +5,7 @@ import { ConcretePrecisionType, NormalSpace } from "../../../type";
 export default class NormalVectorNode extends ShaderNode {
     concretePrecisionType = ConcretePrecisionType.Fixed;
 
-    constructor (data) {
+    constructor(data) {
         super(data)
 
         if (this.data.m_Space === NormalSpace.Object - NormalSpace.Object) {
@@ -23,25 +23,25 @@ export default class NormalVectorNode extends ShaderNode {
         }
     }
 
-    calcConcretePrecision () {
+    calcConcretePrecision() {
         this.slots.forEach(slot => {
             slot._concretePrecision = 3;
         })
     }
 
-    generateCode () {
+    generateCode() {
         let name = 'normal';
-        if (this.data.m_Space === NormalSpace.Object) {
+        if (this.data.m_Space === NormalSpace.Object - NormalSpace.Object) {
             name = 'normal';
         }
-        else if (this.data.m_Space === NormalSpace.View) {
+        else if (this.data.m_Space === NormalSpace.View - NormalSpace.Object) {
             name = 'viewNormal';
         }
-        else if (this.data.m_Space === NormalSpace.Tangent) {
+        else if (this.data.m_Space === NormalSpace.Tangent - NormalSpace.Object) {
             // name = 'tangentNormal';
             name = 'worldNormal';
         }
-        else if (this.data.m_Space === NormalSpace.World) {
+        else if (this.data.m_Space === NormalSpace.World - NormalSpace.Object) {
             name = 'worldNormal';
         }
         return `${this.getOutputVarDefine(0)} = ${name};`;

@@ -6,7 +6,7 @@ export default class ViewDirectionNode extends ShaderNode {
 
     depVarings: number[] = [PositionSpace.World]
 
-    constructor (data) {
+    constructor(data) {
         super(data);
 
         if (this.data.m_Space === ViewDirectionSpace.Object - ViewDirectionSpace.Object) {
@@ -19,27 +19,30 @@ export default class ViewDirectionNode extends ShaderNode {
             console.error('Not support Tangent Normal');
             this.depVarings.push(ViewDirectionSpace.Tangent);
         }
+        else if (this.data.m_Space === ViewDirectionSpace.World - ViewDirectionSpace.Object) {
+            this.depVarings.push(ViewDirectionSpace.World);
+        }
     }
 
-    calcConcretePrecision () {
+    calcConcretePrecision() {
         this.slots.forEach(slot => {
             slot._concretePrecision = 3;
         })
     }
 
-    generateCode () {
+    generateCode() {
         let name = 'view';
-        if (this.data.m_Space === ViewDirectionSpace.Object) {
+        if (this.data.m_Space === ViewDirectionSpace.Object - ViewDirectionSpace.Object) {
             name = 'view';
         }
-        else if (this.data.m_Space === ViewDirectionSpace.View) {
+        else if (this.data.m_Space === ViewDirectionSpace.View - ViewDirectionSpace.Object) {
             name = 'viewView';
         }
-        else if (this.data.m_Space === ViewDirectionSpace.Tangent) {
+        else if (this.data.m_Space === ViewDirectionSpace.Tangent - ViewDirectionSpace.Object) {
             // name = 'tangentView';
             name = 'worldView';
         }
-        else if (this.data.m_Space === ViewDirectionSpace.World) {
+        else if (this.data.m_Space === ViewDirectionSpace.World - ViewDirectionSpace.Object) {
             name = 'worldView';
         }
         return `${this.getOutputVarDefine(0)} = ${name};`;

@@ -5,7 +5,7 @@ import ShaderGraph from "../../shadergraph";
 import { ConcretePrecisionType, TextureConcretePrecision, NormalSpace, NormalMapSpace, ViewDirectionSpace, PositionSpace } from "../../type";
 import { shaderTemplatesDir } from "../../utils";
 
-function findConnectNodes (slot: ShaderSlot, nodes: ShaderNode[]) {
+function findConnectNodes(slot: ShaderSlot, nodes: ShaderNode[]) {
     if (!slot.connectSlot) return;
 
     let connectNode = slot.connectSlot.node;
@@ -35,7 +35,7 @@ export default class MasterNode extends ShaderNode {
 
     properties: ShaderPropery[] = [];
 
-    getConnectNodes (slotIndices: string[]) {
+    getConnectNodes(slotIndices: string[]) {
         let inputSlots: ShaderSlot[] = [];
         slotIndices.forEach(name => {
             let slot = this.getSlotWithSlotName(name)
@@ -53,7 +53,7 @@ export default class MasterNode extends ShaderNode {
         return nodes;
     }
 
-    generateVsCode () {
+    generateVsCode() {
         let code: string[] = ['\n'];
 
         let nodes = this.getConnectNodes(this.vsSlotIndices);
@@ -67,7 +67,7 @@ export default class MasterNode extends ShaderNode {
         return code.join('\n');
     }
 
-    generateFsCode () {
+    generateFsCode() {
         let code: string[] = ['\n'];
 
         let nodes = this.getConnectNodes(this.fsSlotIndices);
@@ -81,7 +81,7 @@ export default class MasterNode extends ShaderNode {
         return code.join('\n');
     }
 
-    generatePropertiesCode () {
+    generatePropertiesCode() {
         let uniform = '\n';
         let mtl = '\n'
         let uniformSampler = '';
@@ -154,7 +154,7 @@ export default class MasterNode extends ShaderNode {
         };
     }
 
-    replaceChunks (code) {
+    replaceChunks(code) {
         let depChunks: string[] = ['common'];
         let allNodes = ShaderGraph.allNodes;
         for (let i = 0; i < allNodes.length; i++) {
@@ -188,7 +188,44 @@ export default class MasterNode extends ShaderNode {
         return code;
     }
 
-    generateVarings (code) {
+    generateVarInit(code: string): string {
+        let depVarings: number[] = []
+        let allNodes = ShaderGraph.allNodes;
+        allNodes.forEach(nodes => {
+            nodes.forEach(node => {
+                node.depVarings.forEach(varing => {
+                    if (!depVarings.includes(varing)) {
+                        depVarings.push(varing);
+                    }
+                })
+            })
+        })
+
+        let vs_var_init: string[] = ['']
+        let fs_var_init: string[] = ['']
+
+
+        if (depVarings.includes(NormalSpace.World)
+            || depVarings.includes(NormalSpace.View)
+            || depVarings.includes(NormalSpace.Tangent)
+            || depVarings.includes(NormalMapSpace)
+            || depVarings.includes(ViewDirectionSpace.Object)
+        ) {
+            vs_var_init.push('mat4 matWorld, matWorldIT;');
+            vs_var_init.push('CCGetWorldMatrixFull(matWorld, matWorldIT);');
+        } else {
+            vs_var_init.push('mat4 matWorld;');
+            vs_var_init.push('CCGetWorldMatrix(matWorld);');
+        }
+
+        code = code.replace('{{vs_var_init}}', vs_var_init.map(d => '    ' + d).join('\n'))
+        code = code.replace('{{fs_var_init}}', fs_var_init.map(d => '    ' + d).join('\n'))
+
+        return code
+
+    }
+
+    generateVarings(code) {
         let depVarings: number[] = []
         let allNodes = ShaderGraph.allNodes;
         allNodes.forEach(nodes => {
@@ -206,8 +243,18 @@ export default class MasterNode extends ShaderNode {
         let fs_varing_define: string[] = ['']
         let fs_varing: string[] = ['']
 
+        if (depVarings.includes(NormalSpace.World)
+            || depVarings.includes(NormalSpace.View)
+            || depVarings.includes(NormalSpace.Tangent)
+            || depVarings.includes(NormalSpace.Object)
+            || depVarings.includes(NormalMapSpace)) {
+            vs_varing_define.push('in vec3 a_normal;');
+        }
 
-        if (depVarings.includes(NormalSpace.World) || depVarings.includes(NormalSpace.View) || depVarings.includes(NormalSpace.Tangent) || depVarings.includes(NormalMapSpace)) {
+        if (depVarings.includes(NormalSpace.World)
+            || depVarings.includes(NormalSpace.View)
+            || depVarings.includes(NormalSpace.Tangent)
+            || depVarings.includes(NormalMapSpace)) {
             vs_varing.push('vec3 worldNormal = normalize((matWorldIT * vec4(normal, 0.0)).xyz);');
         }
         if (depVarings.includes(NormalSpace.View)) {
@@ -254,7 +301,7 @@ export default class MasterNode extends ShaderNode {
                 fs_varing.push('vec4 worldPosition = vec4(v_worldPos, 1.);');
             }
             else if (varing === PositionSpace.Tangent) {
-                
+
             }
             else if (varing === NormalSpace.Object) {
                 vs_varing_define.push('out vec3 v_normal;')
@@ -275,7 +322,7 @@ export default class MasterNode extends ShaderNode {
                 fs_varing.push('vec3 worldNormal = v_worldNormal;');
             }
             else if (varing === NormalSpace.Tangent) {
-                
+
             }
             else if (varing === ViewDirectionSpace.Object) {
                 vs_varing_define.push('out vec3 v_view;')
@@ -296,22 +343,23 @@ export default class MasterNode extends ShaderNode {
                 fs_varing.push('vec3 worldView = v_worldView;');
             }
             else if (varing === ViewDirectionSpace.Tangent) {
-                
+
             }
         })
 
         code = code.replace('{{vs_varing_define}}', vs_varing_define.map(d => '  ' + d).join('\n'))
         code = code.replace('{{vs_varing}}', vs_varing.map(d => '    ' + d).join('\n'))
-        
+
         code = code.replace('{{fs_varing_define}}', fs_varing_define.map(d => '  ' + d).join('\n'))
         code = code.replace('{{fs_varing}}', fs_varing.map(d => '    ' + d).join('\n'))
 
         return code;
     }
 
-    generateCode () {
+    generateCode() {
         let code = fs.readFileSync(this.templatePath, 'utf-8');
 
+        code = this.generateVarInit(code)
         code = this.generateVarings(code);
 
         const vsCode = this.generateVsCode();
@@ -330,9 +378,9 @@ export default class MasterNode extends ShaderNode {
         let props = this.generatePropertiesCode();
         code = code.replace('{{properties}}', props.uniform);
         code = code.replace('{{properties_sampler}}', props.uniformSampler);
-        code = code.replace('{{properties_mtl}}', props.mtl); 
+        code = code.replace('{{properties_mtl}}', props.mtl);
 
-        
+
         // old shader graph version do not have vertex slots
         let vertexSlotNames = ['Vertex Position', 'Vertex Normal', 'Vertex Tangent', 'Position'];
 
@@ -347,7 +395,7 @@ export default class MasterNode extends ShaderNode {
             else {
                 value = slot.slotValue;
             }
-            
+
             let reg = new RegExp(`{{${tempName} *=* *(.*)}}`);
             if (value === undefined) {
                 let res = reg.exec(code);
@@ -357,7 +405,7 @@ export default class MasterNode extends ShaderNode {
             }
             code = code.replace(reg, value);
         })
-        
+
         vertexSlotNames.forEach(name => {
             var tempName = `slot_${name.replace(/ /g, '_')}`;
             let value = '';

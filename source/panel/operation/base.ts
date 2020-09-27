@@ -9,7 +9,7 @@ export class ShaderPropery {
     name = '';
     node: ShaderNode | null = null;
 
-    constructor (obj: any) {
+    constructor(obj: any) {
         this.type = obj.type;
         this.data = getJsonObject(obj.JSONnodeData);
 
@@ -17,11 +17,11 @@ export class ShaderPropery {
         this.name = this.name.replace(/ /g, '_');
     }
 
-    get defaultValue () {
+    get defaultValue() {
         return this.data.m_Value;
     }
 
-    get concretePrecision () {
+    get concretePrecision() {
         return getValueConcretePrecision(this.defaultValue);
     }
 }
@@ -49,7 +49,7 @@ export class ShaderNode {
 
     // subgraphNode: SubGraphNode | null = null;
 
-    constructor (data: any) {
+    constructor(data: any) {
         this.type = data.typeInfo;
         this.data = getJsonObject(data.JSONnodeData);
 
@@ -60,11 +60,11 @@ export class ShaderNode {
             return slot;
         });
     }
-    
-    beforeGenreateCode () {
+
+    beforeGenreateCode() {
     }
 
-    addDependency (dep) {
+    addDependency(dep) {
         if (dep === this) {
             return;
         }
@@ -73,7 +73,7 @@ export class ShaderNode {
         }
     }
 
-    calcConcretePrecision () {
+    calcConcretePrecision() {
         if (this.fixedConcretePrecision > 0) {
             this.slots.forEach(slot => {
                 slot._concretePrecision = this.fixedConcretePrecision;
@@ -114,44 +114,44 @@ export class ShaderNode {
         }
     }
 
-    setPriority (priority) {
+    setPriority(priority) {
         this.priority = Math.max(priority, this.priority);
         for (let i = 0; i < this.deps.length; i++) {
             this.deps[i].setPriority(this.priority + 1);
         }
     }
 
-    get outputSlots () {
+    get outputSlots() {
         return this.slots.filter(s => s.type === ShaderSlotType.Output);
     }
 
-    get inputSlots () {
+    get inputSlots() {
         return this.slots.filter(s => s.type === ShaderSlotType.Input);
     }
 
-    getSlotWithSlotName (name) {
+    getSlotWithSlotName(name) {
         return this.slots.find(s => s.displayName === name);
     }
-    getOutputSlotWithSlotName (name) {
+    getOutputSlotWithSlotName(name) {
         return this.outputSlots.find(s => s.displayName === name);
     }
-    getOutputVarName (idx) {
+    getOutputVarName(idx) {
         return this.outputSlots[idx].varName;
     }
-    getOutputVarDefine (idx) {
+    getOutputVarDefine(idx) {
         return this.outputSlots[idx].varDefine;
     }
-    getInputValue (idx) {
+    getInputValue(idx) {
         return this.inputSlots[idx].slotValue;
     }
 
-    generateCode () {
+    generateCode() {
         return '';
     }
 }
 
 let _GlobalShaderSlotID_ = 0;
-export function resetGlobalShaderSlotID () {
+export function resetGlobalShaderSlotID() {
     _GlobalShaderSlotID_ = 0;
 }
 
@@ -169,10 +169,10 @@ export class ShaderSlot {
     globalID = 0;
     displayName = '';
 
-    get connectSlot () {
+    get connectSlot() {
         return this.connectSlots[0];
     };
-    set connectSlot (v) {
+    set connectSlot(v) {
         this.connectSlots.length = 0;
         if (v) {
             this.connectSlots[0] = v;
@@ -184,7 +184,7 @@ export class ShaderSlot {
 
     type = ShaderSlotType.Input;
 
-    constructor (obj: any, node: ShaderNode) {
+    constructor(obj: any, node: ShaderNode) {
         this.typeInfo = obj.typeInfo;
         this.data = getJsonObject(obj.JSONnodeData);
 
@@ -197,14 +197,15 @@ export class ShaderSlot {
         this.displayName = this.data.m_DisplayName;
     }
 
-    get varName () {
+    get varName() {
+        // console.log("this.displayName:", this.displayName)
         if (this.node?.isPropertyNode) {
             return this.node.property.name;
         }
         return 'var_' + this.globalID;
     }
 
-    get varDefine () {
+    get varDefine() {
         let name = getPrecisionName(this.concretePrecision);
         if (name) {
             name += ' ';
@@ -212,8 +213,12 @@ export class ShaderSlot {
         return name + this.varName;
     }
 
-    get defaultValue () {
+    get defaultValue() {
         let defaultValue = this.data.m_Value;
+
+        if (defaultValue == null) {
+            return null
+        }
 
         let x = getFloatString(defaultValue.x);
         let y = getFloatString(defaultValue.y);
@@ -236,7 +241,24 @@ export class ShaderSlot {
         return result;
     }
 
-    get slotValue () {
+    protected getVectorPresitionIndexer(selfConcretePresition: number): string {
+        let value = ".x"
+        if (selfConcretePresition === 1) {
+            value = '.x';
+        }
+        else if (selfConcretePresition === 2) {
+            value = '.xy';
+        }
+        else if (selfConcretePresition === 3) {
+            value = '.xyz';
+        }
+        else if (selfConcretePresition === 4) {
+            value = '.xyzw';
+        }
+        return value
+    }
+
+    get slotValue() {
         let valueConretePresition = this.defaultConcretePrecision;
         let selfConcretePresition = this.concretePrecision;
         let defaultValue = this.data.m_Value;
@@ -292,11 +314,12 @@ export class ShaderSlot {
                 else {
                     if (valueConretePresition !== 1) {
                         let dif = selfConcretePresition - valueConretePresition;
+                        let baseValue = this.getVectorPresitionIndexer(valueConretePresition)
                         let difValues: any[] = []
                         for (let i = 0; i < dif; i++) {
                             difValues.push('0.');
                         }
-                        value += ', ' + difValues.join(', ')
+                        value += baseValue + ', ' + difValues.join(', ')
                     }
                     // if (dif === 1) {
                     //     value += `, ${x}`;
@@ -316,7 +339,7 @@ export class ShaderSlot {
         return result;
     }
 
-    get defaultConcretePrecision () {
+    get defaultConcretePrecision() {
         let concretePrecision = 1;
 
         let value = this.data.m_Value;
@@ -336,7 +359,7 @@ export class ShaderSlot {
     }
 
     _concretePrecision = -1;
-    get concretePrecision () {
+    get concretePrecision() {
         if (this._concretePrecision === -1) {
             let value = this.data.m_Value;
             if (value === undefined) {
@@ -357,7 +380,7 @@ export class ShaderEdgeSlot {
     id = 0;
     nodeUuid = '';
 
-    set (data: any) {
+    set(data: any) {
         this.id = data.m_SlotId;
         this.nodeUuid = data.m_NodeGUIDSerialized;
     }
@@ -370,7 +393,7 @@ export class ShaderEdge {
     input: ShaderEdgeSlot = new ShaderEdgeSlot;
     output: ShaderEdgeSlot = new ShaderEdgeSlot;
 
-    constructor (data: any) {
+    constructor(data: any) {
         this.type = data.typeInfo;
         this.data = getJsonObject(data.JSONnodeData);
 

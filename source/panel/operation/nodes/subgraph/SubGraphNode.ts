@@ -1,4 +1,4 @@
-import { ShaderNode, ShaderSlot, ShaderPropery, ShaderEdgeSlot } from "../../base";
+﻿import { ShaderNode, ShaderSlot, ShaderPropery, ShaderEdgeSlot } from "../../base";
 import globby from 'globby'
 import path from 'path'
 import ShaderGraph from "../../shadergraph";
@@ -15,7 +15,7 @@ export default class SubGraphNode extends ShaderNode {
 
     concretePrecisionType = ConcretePrecisionType.Fixed;
 
-    constructor (data) {
+    constructor(data) {
         super(data)
 
         let name = this.data.m_Name;
@@ -48,7 +48,7 @@ export default class SubGraphNode extends ShaderNode {
 
     }
 
-    excahngeSubGraphOutNode (outputEdgeSlot: ShaderEdgeSlot) {
+    excahngeSubGraphOutNode(outputEdgeSlot: ShaderEdgeSlot) {
         let outputNode = this as ShaderNode;
 
         let outputSlot = this.slotsMap.get(outputEdgeSlot.id);
@@ -68,10 +68,20 @@ export default class SubGraphNode extends ShaderNode {
         return outputNode;
     }
 
-    exchangeSubGraphInputNodes () {
+    exchangeSubGraphInputNodes() {
         let inputSlots = this.inputSlots;
 
         let propertyNodes = this.nodes.filter(n => n instanceof PropertyNode);
+
+        let existMap: { [key: string]: boolean } = {}
+
+        propertyNodes = propertyNodes.filter(node => {
+            if (existMap[node.uuid]) {
+                return false
+            }
+            existMap[node.uuid] = true
+            return true
+        })
         propertyNodes.forEach(node => {
             let propertySlot = node.outputSlots[0];
             let propertyName = propertySlot.displayName;
@@ -84,14 +94,14 @@ export default class SubGraphNode extends ShaderNode {
                     propertySlot.connectSlots.forEach(inputSlotInSubGraph => {
                         inputSlotInSubGraph.connectSlot = outputSlot;
                         outputSlot.connectSlots = outputSlot.connectSlots.filter(slot => slot === inputSlot);
-    
+
                         if (outputSlot.node) {
                             inputSlotInSubGraph.node?.addDependency(outputSlot.node);
                             //@ts-ignore
                             outputSlot.node.setPriority(inputSlotInSubGraph.node.priority + 1);
                         }
                     })
-                    
+
                     //@ts-ignore
                     inputSlot.connectSlot = null;
                 }
@@ -108,17 +118,21 @@ export default class SubGraphNode extends ShaderNode {
                     });
                 }
             }
-            
+
 
         })
     }
 
-    generateCode () {
+    generateCode() {
         let code = '';
         let inputSlots = this.inputSlots;
         for (let i = 0; i < inputSlots.length; i++) {
             // if (!inputSlots[i].connectSlot) continue;
-            code += `${inputSlots[i].varDefine} = ${inputSlots[i].defaultValue};\n`;
+            const defaultValue = inputSlots[i].defaultValue
+            console.log("inputSlot:", inputSlots[i].displayName)
+            if (defaultValue != undefined) {
+                code += `${inputSlots[i].varDefine} = ${defaultValue}; // SubGraph DefaultValue\n`;
+            }
         }
         return code;
     }
