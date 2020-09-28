@@ -1,0 +1,258 @@
+// Copyright (c) 2017-2018 Xiamen Yaji Software Co., Ltd.
+CCEffect %{
+  techniques:
+  - name: opaque
+    passes:
+    - vert: unlit-vs:vert
+      frag: unlit-fs:frag
+      properties: &props
+        
+        Texture2D: { value: white }
+        Shading_Gradient: { value: white }
+        Color: { value: [1, 1, 1,  0] , editor: { type: color }}
+        Shading_Blacks: { value: [0, 0, 0,  0] , editor: { type: color }}
+        Shading_Whites: { value: [1, 1, 1,  0] , editor: { type: color }}
+        Gloss_intensity: { value: [1, 1, 1,  0] , editor: { type: color }}
+        Fresnel_Intensity: { value: [1, 1, 1,  0] , editor: { type: color }}
+        Light1_Dir: { value: [0, 1, 0, 0] }
+        Light1_Color: { value: [1, 1, 1,  1] , editor: { type: color }}
+        Gloss_size: { value: 20 }
+        Fresnel_Angle: { value: -1 }
+        Fresnel_Size: { value: 10 }
+
+  - name: transparent
+    passes:
+    - vert: unlit-vs:vert
+      frag: unlit-fs:frag
+      depthStencilState: &d1
+        depthTest: true
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendDstAlpha: one_minus_src_alpha
+      properties: *props
+  - name: add
+    passes:
+    - vert: unlit-vs:vert
+      frag: unlit-fs:frag
+      rasterizerState: &r1 { cullMode: none }
+      depthStencilState: *d1
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one
+          blendSrcAlpha: src_alpha
+          blendDstAlpha: one
+      properties: *props
+  - name: alpha-blend
+    passes:
+    - vert: unlit-vs:vert
+      frag: unlit-fs:frag
+      rasterizerState: *r1
+      depthStencilState: *d1
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendSrcAlpha: src_alpha
+          blendDstAlpha: one_minus_src_alpha
+      properties: *props
+}%
+
+
+
+
+CCProgram shader_graph_common %{
+
+#include <common>
+#define frac(uv) fract(uv)
+#define lerp(min, max, t) mix(min, max, t)
+
+}%
+
+
+
+CCProgram properties %{
+  uniform ShaderGraph_Properties {
+    
+    vec4 Color;
+    vec4 Shading_Blacks;
+    vec4 Shading_Whites;
+    vec4 Gloss_intensity;
+    vec4 Fresnel_Intensity;
+    vec4 Light1_Dir;
+    vec4 Light1_Color;
+    float Gloss_size;
+    float Fresnel_Angle;
+    float Fresnel_Size;
+
+  };
+
+    uniform sampler2D Texture2D;
+  uniform sampler2D Shading_Gradient;
+
+}%
+
+CCProgram unlit-vs %{
+  #if USE_standard_derivatives
+    #extension GL_OES_standard_derivatives : enable
+  #endif
+
+  precision highp float;
+
+  #include <input-standard>
+  #include <cc-global>
+  #include <cc-local-batch>
+  #include <properties>
+
+  
+  #include <shader_graph_common>
+
+  out vec3 v_worldNormal;
+  out vec3 v_worldPos;
+
+  in vec2 a_texCoord;
+  out vec2 v_uv;
+
+  vec4 vert () {
+    // vec4 position;
+    // CCVertInput(position);
+    StandardVertInput In;
+    CCVertInput(In);
+
+    vec4 position = In.position;
+
+    mat4 matWorld, matWorldIT;
+    CCGetWorldMatrixFull(matWorld, matWorldIT);
+
+
+vec3 normal = a_normal;
+    // position = position;
+
+    vec4 worldPosition = matWorld * position;
+    vec4 viewPosition = cc_matView * worldPosition;
+
+        
+    vec3 worldNormal = normalize((matWorldIT * vec4(normal, 0.0)).xyz);
+    v_worldNormal = worldNormal;
+    v_worldPos = worldPosition.xyz;
+
+    v_uv = a_texCoord;
+
+    return cc_matProj * viewPosition;
+    // return position;
+  }
+}%
+
+CCProgram unlit-fs %{
+  #if USE_standard_derivatives
+    #extension GL_OES_standard_derivatives : enable
+  #endif
+  
+  precision highp float;
+  #include <cc-global>
+
+  #include <shading-standard>
+  #include <output-standard>
+  #include <properties>
+  
+  
+  #include <shader_graph_common>
+
+    
+  in vec3 v_worldNormal;
+  in vec3 v_worldPos;
+  
+  in vec2 v_uv;
+
+  vec4 frag () {
+    vec4 o = vec4(1.);
+
+        
+    vec3 worldNormal = v_worldNormal;
+    vec4 worldPosition = vec4(v_worldPos, 1.);
+    vec3 pos_w = worldPosition.xyz;
+    
+
+    vec3 var_58 = worldNormal; // NormalVectorNode
+    float var_52 = -1.; // Vector1Node
+    vec3 var_57 = normalize(vec3(var_58)); // NormalizeNode
+    vec3 view = normalize(cc_cameraPos.xyz - pos_w);
+    vec3 var_61 = view; // ViewDirectionNode
+    vec3 var_55 = vec3(var_52) * vec3(var_57); // MultiplyNode
+    vec3 var_60 = normalize(vec3(var_61)); // NormalizeNode
+    vec3 var_87 = view; // ViewDirectionNode
+     // PropertyNode
+     // PropertyNode
+     // PropertyNode
+    vec3 var_47 = vec3(var_55) + vec3(var_60); // AddNode
+     // PropertyNode
+     // PropertyNode
+     // PropertyNode
+    float var_11 = 0.; // SubGraphNode
+    float var_12 = 0.; // SubGraphNode
+    vec4 var_13 = vec4(0., 0., 0., 0.); // SubGraphNode
+    float var_14 = 0.; // SubGraphNode
+    vec4 var_15 = vec4(0., 0., 0., 0.); // SubGraphNode
+    vec3 var_16 = vec3(0., 0., 0.); // SubGraphNode
+
+    // Light1_Color
+    vec4 var_17 = vec4(1., 1., 1., 1.); // SubGraphNode
+     // SubGraphNode
+    vec3 var_86 = normalize(vec3(var_87)); // NormalizeNode
+    vec3 var_44 = normalize(vec3(var_47)); // NormalizeNode
+    vec3 var_79 = worldNormal; // NormalVectorNode
+    vec3 var_84 = vec3(var_16) + vec3(var_86); // AddNode
+    float var_42 = dot(vec4(var_16, 0.), vec4(var_44, 0.)); // DotProductNode
+    vec2 var_35 = vec2(1., Fresnel_Angle); // Vector2Node
+    vec3 var_114 = worldNormal; // NormalVectorNode
+    vec3 var_78 = normalize(vec3(var_79)); // NormalizeNode
+    vec3 var_81 = normalize(vec3(var_84)); // NormalizeNode
+    float var_32 = pow((1.0 - saturate(dot(normalize(0.), normalize(0.)))), Fresnel_Size); // FresnelNode
+    vec4 var_39 = vec2(var_35).x + (vec4(var_42) - vec2(-1., 1.).x) * (vec2(var_35).y - vec2(var_35).x) / (vec2(-1., 1.).y - vec2(-1., 1.).x); // RemapNode
+    float var_113 = dot(vec4(var_114, 0.), vec4(var_16, 0.)); // DotProductNode
+    float var_76 = dot(vec4(var_78, 0.), vec4(var_81, 0.)); // DotProductNode
+    vec4 var_28 = vec4(var_32) * vec4(var_39); // MultiplyNode
+    vec4 var_99 = vec2(0.009999999776482582, 0.9900000095367432).x + (vec4(var_113) - vec2(-1., 1.).x) * (vec2(0.009999999776482582, 0.9900000095367432).y - vec2(0.009999999776482582, 0.9900000095367432).x) / (vec2(-1., 1.).y - vec2(-1., 1.).x); // RemapNode
+    float var_95 = vec4(var_17).a; // SplitNode
+     // SplitNode
+    vec4 var_73 = pow(vec4(var_76), vec4(Gloss_size)); // PowerNode
+    vec4 var_25 = step(vec4(0.10000000149011612, 1., 1., 1.), vec4(var_28)); // StepNode
+    vec2 var_102 = vec2(var_99.x, var_95); // Vector2Node
+    vec4 var_70 = step(vec4(0.10000000149011612, 1., 1., 1.), vec4(var_73)); // StepNode
+    vec4 var_50 = vec4(var_25) * vec4(Fresnel_Intensity); // MultiplyNode
+    vec4 var_103 = texture(Shading_Gradient, vec2(var_102)); // SampleTexture2DNode
+     // SampleTexture2DNode
+    vec4 var_67 = vec4(var_70) * vec4(Gloss_intensity); // MultiplyNode
+    vec4 var_22 = vec4(var_50) + vec4(var_103); // AddNode
+    vec4 var_64 = vec4(var_67) + vec4(var_22); // AddNode
+     // PropertyNode
+     // PropertyNode
+    vec4 var_90 = vec4(var_17) * vec4(var_64); // MultiplyNode
+     // PropertyNode
+    vec4 var_159 = texture(Texture2D, v_uv); // SampleTexture2DNode
+     // SampleTexture2DNode
+     // PropertyNode
+    vec4 var_149 = vec4(Shading_Whites) * vec4(var_90); // MultiplyNode
+     // ShaderNode
+     // ShaderNode
+    vec4 var_158 = vec4(Color) * vec4(var_159); // MultiplyNode
+    vec4 var_152 = vec4(Shading_Blacks) + vec4(var_149); // AddNode
+    // vec2 var_5 = max(vec2(var_131), vec2(var_140.xy)); // MaximumNode
+    
+    vec2 var_5=vec2(0.,0.);
+    vec4 var_155 = vec4(var_158) * vec4(var_152); // MultiplyNode
+    vec4 var_2 = vec4(var_5, 0., 0.) + vec4(var_155); // AddNode
+
+    o.rgb *= vec3(var_2.xyz);
+    o.a *= 1.;
+
+    return CCFragOutput(o);
+    // return o;
+  }
+}%

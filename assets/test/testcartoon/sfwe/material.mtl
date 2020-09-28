@@ -1,0 +1,41 @@
+{
+  "__type__": "cc.Material",
+  "_name": "",
+  "_objFlags": 0,
+  "_native": "",
+  "_effectAsset": {
+    "__uuid__": "1e7a8bb0-eb9d-4a53-bdad-22bf51b95a87"
+  },
+  "_techIdx": 0,
+  "_defines": [
+    {}
+  ],
+  "_states": [
+    {
+      "blendState": {
+        "targets": [
+          {}
+        ]
+      },
+      "depthStencilState": {},
+      "rasterizerState": {}
+    }
+  ],
+  "_props": [
+    {
+      "Texture2D": {
+        "__uuid__": "0da256a2-21f6-481b-90b6-d3643a09179b@6c48a"
+      },
+      "Shading_Gradient": {
+        "__uuid__": "c607057f-d408-402f-b3d8-7bd6844e49e6@6c48a"
+      },
+      "Light1_Dir": {
+        "__type__": "cc.Vec4",
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "w": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+	"name": "",
+	"version": "0.0.1",
+	"files": [
+		"codecanfly.json",  "i18n",          "package-lock.json",  "source",  "tsconfig.json",
+..  .git        README.md   dist             node_modules  ,"package.json"       ,"static"
+	],
+	"tags": [],
+	"commands": [],
+	"uses": []
+}

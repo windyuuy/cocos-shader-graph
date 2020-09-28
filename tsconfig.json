@@ -1,31 +1,6 @@
 {
-  "compilerOptions": {
-    "target": "es6",
-    "module": "commonjs",
-    "outDir": "./dist",
-    "types": [
-      "node"
-    ],
-    "inlineSourceMap": true,
-    "inlineSources": true,
-    "rootDir": "./source",
-    "strict": true,
-    "allowJs": true,
-    
-    "lib": [
-      "dom",
-      "es7"
-    ],
-    "esModuleInterop": true,
-    "moduleResolution": "node",
-    "skipLibCheck": true,
-    "experimentalDecorators": true,
-    "noImplicitAny": false
-  },
-  "exclude": [
-    "./dist/**/*"
-  ],
-  "include": [
-    "./source"
-  ]
+  /* Base configuration. Do not edit this field. */
+  "extends": "./temp/tsconfig.cocos.json" 
+
+  /* Add your custom configuration here. */
 }

@@ -1,0 +1,12 @@
+{
+  "ver": "1.0.0",
+  "importer": "*",
+  "imported": true,
+  "uuid": "27a4f734-c952-435d-8a45-06fef55a2483",
+  "files": [
+    ".shadersubgraph",
+    ".json"
+  ],
+  "subMetas": {},
+  "userData": {}
+}

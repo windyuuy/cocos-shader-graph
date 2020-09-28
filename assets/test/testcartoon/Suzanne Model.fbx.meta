@@ -1,0 +1,75 @@
+{
+  "ver": "1.3.21",
+  "importer": "fbx",
+  "imported": true,
+  "uuid": "11c052c8-7fba-49b0-a6a3-84805a9f6166",
+  "files": [],
+  "subMetas": {
+    "a781f": {
+      "importer": "gltf-mesh",
+      "uuid": "11c052c8-7fba-49b0-a6a3-84805a9f6166@a781f",
+      "displayName": "",
+      "id": "a781f",
+      "name": "Suzanne.mesh",
+      "ver": "1.1.0",
+      "imported": true,
+      "files": [
+        ".json",
+        ".bin"
+      ],
+      "subMetas": {},
+      "userData": {
+        "gltfIndex": 0
+      }
+    },
+    "ea6e2": {
+      "importer": "gltf-material",
+      "uuid": "11c052c8-7fba-49b0-a6a3-84805a9f6166@ea6e2",
+      "displayName": "",
+      "id": "ea6e2",
+      "name": "DefaultMaterial.material",
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {},
+      "userData": {
+        "gltfIndex": 0
+      }
+    },
+    "579a1": {
+      "importer": "gltf-scene",
+      "uuid": "11c052c8-7fba-49b0-a6a3-84805a9f6166@579a1",
+      "displayName": "",
+      "id": "579a1",
+      "name": "Suzanne Model.prefab",
+      "ver": "1.0.11",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {},
+      "userData": {
+        "gltfIndex": 0
+      }
+    }
+  },
+  "userData": {
+    "imageMetas": [],
+    "redirect": "11c052c8-7fba-49b0-a6a3-84805a9f6166@579a1",
+    "assetFinder": {
+      "meshes": [
+        "11c052c8-7fba-49b0-a6a3-84805a9f6166@a781f"
+      ],
+      "skeletons": [],
+      "textures": [],
+      "materials": [
+        "11c052c8-7fba-49b0-a6a3-84805a9f6166@ea6e2"
+      ],
+      "scenes": [
+        "11c052c8-7fba-49b0-a6a3-84805a9f6166@579a1"
+      ]
+    }
+  }
+}
